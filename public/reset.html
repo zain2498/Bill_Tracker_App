@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clear Service Worker</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 0;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .status {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e3f2fd;
+      border-radius: 6px;
+      display: none;
+    }
+    .status.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔧 Service Worker Reset</h1>
+    <p>If your app is stuck in a reload loop, click the button below to completely reset the service worker and caches.</p>
+    
+    <button onclick="clearEverything()">Clear Service Worker & Caches</button>
+    
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    async function clearEverything() {
+      const status = document.getElementById('status');
+      status.className = 'status show';
+      status.innerHTML = '<p>⏳ Clearing service workers and caches...</p>';
+      
+      try {
+        // Unregister all service workers
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          for (let registration of registrations) {
+            await registration.unregister();
+            console.log('Service worker unregistered:', registration);
+          }
+        }
+        
+        // Clear all caches
+        const cacheNames = await caches.keys();
+        for (let name of cacheNames) {
+          await caches.delete(name);
+          console.log('Cache deleted:', name);
+        }
+        
+        // Clear localStorage
+        localStorage.clear();
+        
+        // Clear sessionStorage
+        sessionStorage.clear();
+        
+        status.innerHTML = '<p style="color: green;">✅ All cleared! Reloading in 2 seconds...</p>';
+        
+        setTimeout(() => {
+          window.location.href = 'http://localhost:3000';
+        }, 2000);
+        
+      } catch (error) {
+        status.innerHTML = `<p style="color: red;">❌ Error: ${error.message}</p>`;
+        console.error('Error clearing:', error);
+      }
+    }
+  </script>
+</body>
+</html>
